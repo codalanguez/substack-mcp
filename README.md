@@ -1,5 +1,12 @@
 # Substack MCP
 
+> ⚠️ **Unofficial. Use at your own risk.** This drives Substack's private,
+> undocumented API by reverse-engineering the browser session — there is no
+> official API. It may break without notice and may be against Substack's terms.
+> Auth is a **session cookie (`substack.sid` / `connect.sid`) — a bearer secret,
+> treat it like a password**: never commit it, keep it in a local gitignored
+> `.env`, rotate it if exposed. No warranty. See [SECURITY.md](SECURITY.md).
+
 An MCP server that lets Claude (or any MCP client) drive Substack: publish
 Notes and posts, manage drafts, pull analytics, and read any publication's
 public feed.
