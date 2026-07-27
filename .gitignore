@@ -1,0 +1,8 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Generated analytics output — real account data, never publish
+health-checks/
