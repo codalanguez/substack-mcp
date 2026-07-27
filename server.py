@@ -609,13 +609,15 @@ async def get_subscriber_growth() -> dict:
 @mcp.tool
 async def get_top_posts(limit: int = 10) -> list[dict]:
     """Posts ranked by engagement (reactions weighted with comments). Read-only."""
+    # Substack's post_management/published only sorts by post_date (reaction_count
+    # is rejected with HTTP 400), so we fetch a recent window and rank locally.
     result = await _get(
         f"{_pub_base()}/post_management/published",
-        params={"offset": "0", "limit": "50", "order_by": "reaction_count", "order_direction": "desc"},
+        params={"offset": "0", "limit": "50", "order_by": "post_date", "order_direction": "desc"},
     )
     if _is_err(result):
         return [result]
-    posts = result if isinstance(result, list) else result.get("posts", [])
+    posts = result if isinstance(result, list) else result.get("posts", result.get("items", []))
     ranked = [{
         "id": p.get("id"),
         "title": p.get("title", "Untitled"),

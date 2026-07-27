@@ -227,8 +227,16 @@ LAST CHECK DASHBOARD (raw): {prior}
     except (subprocess.TimeoutExpired, OSError) as exc:
         return f"_Analysis skipped: {exc}._"
     out = (proc.stdout or "").strip()
-    if proc.returncode != 0 or not out:
-        return f"_Analysis unavailable (claude exit {proc.returncode})._\n\n{(proc.stderr or '').strip()[:500]}"
+    err = (proc.stderr or "").strip()
+    # claude prints auth/errors to stdout, so treat an auth message as failure too.
+    failed = proc.returncode != 0 or not out or out.lower().startswith("failed to authenticate")
+    if failed:
+        detail = (err or out)[:400]
+        hint = ""
+        if "authenticate" in detail.lower() or "401" in detail:
+            hint = " Re-authenticate the Claude CLI (run `claude` and log in), then re-run."
+        return (f"## Analysis & Recommendations\n\n"
+                f"_Analysis unavailable (claude exit {proc.returncode}).{hint}_\n\n> {detail}")
     return out if out.lstrip().startswith("##") else "## Analysis & Recommendations\n\n" + out
 
 
